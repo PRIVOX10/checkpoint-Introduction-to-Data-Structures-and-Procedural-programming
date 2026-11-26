@@ -1,0 +1,142 @@
+// =====================================================================
+// Problem 2 : Dot product
+//   v1 = (x1, x2, ..., xn)   v2 = (y1, y2, ..., yn)
+//   v1 . v2 = x1*y1 + x2*y2 + ... + xn*yn
+//   Two vectors are ORTHOGONAL if their dot product is 0.
+//
+// Parameter passing used :
+//   - by VALUE     : n (the procedure/function only reads it)
+//   - by REFERENCE : ps (VAR) -> the procedure writes the result in it
+//                    v (VAR)  -> Read_vector fills the caller's array
+// =====================================================================
+
+CONST
+    MAX = 100
+
+TYPE
+    Vector = ARRAY[1..MAX] OF REAL
+
+
+// ---------------------------------------------------------------------
+// Question 1 : procedure dot_product
+// Calculates in the variable ps the dot product of v1 and v2
+// ---------------------------------------------------------------------
+PROCEDURE dot_product(v1 : Vector, v2 : Vector, n : INTEGER, VAR ps : REAL)
+VAR
+    i : INTEGER
+BEGIN
+    ps ← 0
+    FOR i ← 1 TO n DO
+        ps ← ps + v1[i] * v2[i]
+    END_FOR
+END
+
+
+// Helper procedure : reads the n components of a vector
+// (v passed by reference so that the values are kept in the caller)
+PROCEDURE Read_vector(VAR v : Vector, n : INTEGER)
+VAR
+    i : INTEGER
+BEGIN
+    FOR i ← 1 TO n DO
+        Write("Component ", i, " : ")
+        Read(v[i])
+    END_FOR
+END
+
+
+// ---------------------------------------------------------------------
+// Question 2 : for n pairs of vectors, say if the two vectors are
+//              orthogonal, by calling the PROCEDURE dot_product
+// ---------------------------------------------------------------------
+ALGORITHM Orthogonal_With_Procedure
+
+VAR
+    v1, v2 : Vector
+    nbPairs, dim, k, i : INTEGER
+    ps : REAL
+
+BEGIN
+    Write("Number of pairs of vectors : ")
+    Read(nbPairs)
+
+    // Outer loop : one turn per pair of vectors
+    FOR k ← 1 TO nbPairs DO
+        Write("---- Pair ", k, " ----")
+        Write("Dimension of the vectors : ")
+        Read(dim)
+
+        // Inner loops (nested loop) : read the components of each vector
+        Write("Vector 1 :")
+        FOR i ← 1 TO dim DO
+            Write("v1[", i, "] = ")
+            Read(v1[i])
+        END_FOR
+
+        Write("Vector 2 :")
+        FOR i ← 1 TO dim DO
+            Write("v2[", i, "] = ")
+            Read(v2[i])
+        END_FOR
+
+        // Procedure call : the result comes back in ps (passed by reference)
+        dot_product(v1, v2, dim, ps)
+
+        IF (ps = 0) THEN
+            Write("Pair ", k, " : the vectors are ORTHOGONAL (dot product = 0)")
+        ELSE
+            Write("Pair ", k, " : the vectors are NOT orthogonal (dot product = ", ps, ")")
+        END_IF
+    END_FOR
+END
+
+
+// =====================================================================
+// Question 3 : same algorithm, with a FUNCTION dot_product
+//              instead of a procedure
+// =====================================================================
+
+// The function RETURNS the dot product : no more ps parameter,
+// all its parameters are passed by value
+FUNCTION dot_product_f(v1 : Vector, v2 : Vector, n : INTEGER) : REAL
+VAR
+    i : INTEGER
+    ps : REAL
+BEGIN
+    ps ← 0
+    FOR i ← 1 TO n DO
+        ps ← ps + v1[i] * v2[i]
+    END_FOR
+    RETURN ps
+END
+
+
+ALGORITHM Orthogonal_With_Function
+
+VAR
+    v1, v2 : Vector
+    nbPairs, dim, k : INTEGER
+
+BEGIN
+    Write("Number of pairs of vectors : ")
+    Read(nbPairs)
+
+    FOR k ← 1 TO nbPairs DO
+        Write("---- Pair ", k, " ----")
+        Write("Dimension of the vectors : ")
+        Read(dim)
+
+        Write("Vector 1 :")
+        Read_vector(v1, dim)        // nested loop is inside Read_vector
+        Write("Vector 2 :")
+        Read_vector(v2, dim)
+
+        // What changes : the function is called INSIDE the condition,
+        // its returned value is compared directly to 0
+        IF (dot_product_f(v1, v2, dim) = 0) THEN
+            Write("Pair ", k, " : the vectors are ORTHOGONAL")
+        ELSE
+            Write("Pair ", k, " : the vectors are NOT orthogonal")
+        END_IF
+    END_FOR
+END

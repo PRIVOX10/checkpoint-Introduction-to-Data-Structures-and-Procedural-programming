@@ -1,0 +1,59 @@
+// =====================================================================
+// Problem 1 : Sum of distinct elements of two sets (solution with arrays)
+// Example : Set 1 = [3, 1, 7, 9]   Set 2 = [2, 4, 1, 9, 3]
+//           distinct elements = 7, 2, 4   ->   Output : 13
+// =====================================================================
+
+ALGORITHM SumOfDistinctElements
+
+CONST
+    N1 = 4
+    N2 = 5
+
+VAR
+    set1 : ARRAY[1..N1] OF INTEGER
+    set2 : ARRAY[1..N2] OF INTEGER
+    i, j, sum : INTEGER
+    present : BOOLEAN
+
+BEGIN
+    set1 ← [3, 1, 7, 9]
+    set2 ← [2, 4, 1, 9, 3]
+
+    // 1. Initialize sum = 0
+    sum ← 0
+
+    // 2. Each element of set 1 that is NOT present in set 2 is added to sum
+    FOR i ← 1 TO N1 DO
+        present ← FALSE
+        j ← 1
+        WHILE (j <= N2 AND present = FALSE) DO
+            IF (set1[i] = set2[j]) THEN
+                present ← TRUE
+            END_IF
+            j ← j + 1
+        END_WHILE
+
+        IF (present = FALSE) THEN
+            sum ← sum + set1[i]
+        END_IF
+    END_FOR
+
+    // 3. Vice versa : each element of set 2 that is NOT present in set 1 is added to sum
+    FOR i ← 1 TO N2 DO
+        present ← FALSE
+        j ← 1
+        WHILE (j <= N1 AND present = FALSE) DO
+            IF (set2[i] = set1[j]) THEN
+                present ← TRUE
+            END_IF
+            j ← j + 1
+        END_WHILE
+
+        IF (present = FALSE) THEN
+            sum ← sum + set2[i]
+        END_IF
+    END_FOR
+
+    Write("The sum of distinct elements is : ", sum)    // -> 13
+END
